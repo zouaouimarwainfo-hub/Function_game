@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fonctions prédéfinies (convention tunisienne) – Jeu de révision</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1e2430;--mut:#667085;--ac:#2f6fed;--ok:#1f9d55;--ko:#d64545;--bd:#dcd8cf;--hl:#fff3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1d222b;--tx:#e8eaf0;--mut:#98a2b3;--ac:#6b9bff;--ok:#3ecf80;--ko:#ff7b7b;--bd:#343b48;--hl:#4a4220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1d222b;--tx:#e8eaf0;--mut:#98a2b3;--ac:#6b9bff;--ok:#3ecf80;--ko:#ff7b7b;--bd:#343b48;--hl:#4a4220;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:1.3rem;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+nav button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:20px;font-size:.9rem;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:1rem}
+code,.code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:5px;font-size:.88em}
+ul{margin:4px 0;padding-left:18px}
+input[type=text]{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:1rem}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:.95rem;cursor:pointer;margin-top:8px}
+.btn.alt{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+.score{font-weight:600;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.clue{flex:1;font-size:.82rem;color:var(--mut);min-width:0}
+.cw{display:flex;gap:2px}.row.v{flex-direction:column;align-items:flex-start;gap:3px}.cw i,.cw input{width:28px!important}
+.cw i,.cw input{width:30px;height:34px;text-align:center;font-size:1rem;text-transform:uppercase;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);padding:0;font-style:normal}
+.cw i{border:0;background:none}
+.cw input.key{background:var(--hl)}
+.cw input.good{border-color:var(--ok)}.cw input.bad{border-color:var(--ko)}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:8px 0;max-width:420px}
+.grid button{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;font-weight:600;padding:0;font-size:.95rem;cursor:pointer}
+.grid button.sel{background:var(--hl)}
+.grid button.f{background:var(--ok);color:#fff;border-color:var(--ok)}
+.words span{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:12px;border:1px solid var(--bd);font-size:.85rem}
+.words span.f{text-decoration:line-through;color:var(--ok);border-color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:7px 12px;border-radius:10px;font-family:ui-monospace,Menlo,monospace;cursor:pointer}
+.opts button.good{background:var(--ok);color:#fff}.opts button.bad{background:var(--ko);color:#fff}
+.exp{font-size:.88rem;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>📐 Fonctions prédéfinies</h1>
+<p class="sub">Convention algorithmique tunisienne : les positions dans une chaîne commencent à 0.</p>
+<nav id="nav"></nav>
+<section id="s0"></section>
+<section id="s1"><div id="rid"></div><div class="score" id="rs"></div></section>
+<section id="s2"><p class="sub">Complète chaque mot (sans accent ni tiret). La colonne jaune forme un mot mystère.</p><div id="cw"></div><button class="btn" id="cwb">Vérifier</button><div class="score" id="cws"></div></section>
+<section id="s3"><p class="sub">Touche les lettres une par une pour former un nom de fonction (horizontal ou vertical).</p><div class="grid" id="gr"></div><div class="words" id="wl"></div><button class="btn alt" id="grr">Effacer la sélection</button><div class="score" id="gs"></div></section>
+<section id="s4"><div id="qz"></div><div class="score" id="qs"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const tabs=["📘 Résumés","❓ Devinettes","✏️ Mots croisés","🔎 Mots cachés","🧮 Résultat"];
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);$("#nav").appendChild(b)});
+function show(n){document.querySelectorAll("section").forEach((s,i)=>s.classList.toggle("on",i==n));document.querySelectorAll("nav button").forEach((b,i)=>b.classList.toggle("on",i==n))}
+show(0);
+const norm=v=>v.toLowerCase().normalize("NFD").replace(/[^a-z]/g,"");
+
+/* Résumés */
+const sums=[
+["Chaînes de caractères",["<code>Long(ch)</code> : nombre de caractères de ch","<code>Pos(ch1, ch2)</code> : position de ch1 dans ch2, <b>−1</b> si absente","<code>Sous_chaine(ch, d, f)</code> : caractères de la position d à f−1 (f exclue)","<code>Majus(ch)</code> : ch en majuscules","<code>Effacer(ch, d, f)</code> : supprime de ch les caractères de d à f−1","<code>Convch(x)</code> : retourne la chaîne correspondant au nombre x"]],
+["Conversions et codes",["<code>Valeur(ch)</code> : valeur numérique de ch","<code>Estnum(ch)</code> : Vrai si ch représente un nombre","<code>Chr(n)</code> : caractère de code ASCII n","<code>Ord(c)</code> : code ASCII du caractère c"]],
+["Fonctions numériques",["<code>Abs(x)</code> : valeur absolue","<code>Ent(x)</code> : partie entière","<code>Arrondi(x)</code> : entier le plus proche","<code>Racine_Carrée(x)</code> : racine carrée","<code>Aléa(a, b)</code> : entier aléatoire dans [a, b[ (b exclu)"]]
+];
+$("#s0").innerHTML=sums.map(s=>`<div class="card"><h3>${s[0]}</h3><ul>${s[1].map(l=>`<li>${l}</li>`).join("")}</ul></div>`).join("")+'<p class="sub">À comparer avec ton cours si ton professeur utilise une variante.</p>';
+
+/* Devinettes */
+const rid=[
+["Je compte les caractères d’une chaîne.",["long"],"Long"],
+["Je te dis où une chaîne commence dans une autre, ou −1 si elle est absente.",["pos"],"Pos"],
+["Je mets toute une chaîne en capitales.",["majus"],"Majus"],
+["Je coupe la partie décimale d’un réel.",["ent"],"Ent"],
+["Je donne l’entier le plus proche d’un réel.",["arrondi"],"Arrondi"],
+["Je réponds Vrai si une chaîne ne contient qu’un nombre.",["estnum"],"Estnum"],
+["Je tire un entier au hasard dans [a, b[.",["alea"],"Aléa"],
+["Je donne le caractère qui correspond à un code ASCII.",["chr"],"Chr"],
+["J’extrais une partie d’une chaîne entre deux positions.",["souschaine"],"Sous_chaine"]
+];
+let rsc=0;const rdone={};
+$("#rid").innerHTML=rid.map((r,i)=>`<div class="card"><b>${i+1}.</b> ${r[0]}<input type="text" id="r${i}" placeholder="nom de la fonction" autocapitalize="none" autocomplete="off"><button class="btn" onclick="chk(${i})">Vérifier</button> <span id="rr${i}"></span></div>`).join("");
+function chk(i){const ok=r=>norm($("#r"+i).value).endsWith(r);const g=rid[i][1].some(ok);
+ if(!rdone[i]){rdone[i]=1;if(g)rsc++}
+ $("#rr"+i).innerHTML=g?`<span class="ok">✔ ${rid[i][2]}</span>`:`<span class="ko">✘ Réessaie</span>`;
+ $("#rs").textContent="Score : "+rsc+" / "+rid.length}
+
+/* Mots croisés (mot mystère : ENTIER) */
+const cwd=[["ALEA",2,"Entier aléatoire"],["CONVCH",2,"Nombre → chaîne"],["ESTNUM",2,"Chaîne numérique ?"],["ARRONDI",6,"Entier le plus proche"],["VALEUR",3,"Chaîne → valeur numérique"],["CHR",2,"Code ASCII → caractère"]];
+const KEY=6,WD=10;
+$("#cw").innerHTML=cwd.map((w,r)=>{let h="";
+ for(let c=0;c<WD;c++){const k=c-(KEY-w[1]);h+=(k>=0&&k<w[0].length)?`<input maxlength="1" data-r="${r}" data-k="${k}" class="${c==KEY?"key":""}">`:"<i></i>"}
+ return `<div class="row v"><div class="clue">${r+1}. ${w[2]}</div><div class="cw">${h}</div></div>`}).join("");
+document.querySelectorAll("#cw input").forEach(e=>e.addEventListener("input",()=>{if(e.value){let n=e.nextElementSibling;if(n&&n.tagName=="INPUT")n.focus()}}));
+$("#cwb").onclick=()=>{let ok=0,t=0;
+ document.querySelectorAll("#cw input").forEach(e=>{t++;const g=e.value.toUpperCase()==cwd[e.dataset.r][0][e.dataset.k];e.classList.toggle("good",g);e.classList.toggle("bad",!g&&e.value!=="");if(g)ok++});
+ $("#cws").innerHTML=`Lettres justes : ${ok} / ${t}`+(ok==t?` — <span class="ok">Bravo ! Mot mystère : ENTIER 🎉</span>`:"")};
+
+/* Mots cachés */
+const W=["LONG","POS","ENT","ABS","ARRONDI","ALEA","MAJUS","CHR","ESTNUM","VALEUR","EFFACER"];
+const N=10;let g;
+function gen(){const a=Array(N*N).fill("");
+ for(const w of W.slice().sort((x,y)=>y.length-x.length)){let p=false;
+  for(let t=0;t<400&&!p;t++){const v=Math.random()<.5,r=Math.floor(Math.random()*(v?N-w.length+1:N)),c=Math.floor(Math.random()*(v?N:N-w.length+1));
+   const ix=[...w].map((_,k)=>v?(r+k)*N+c:r*N+c+k);
+   if(ix.every((q,k)=>a[q]===""||a[q]===w[k])){ix.forEach((q,k)=>a[q]=w[k]);p=true}}
+  if(!p)return null}
+ return a}
+while(!(g=gen()));
+g=g.map(x=>x||"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random()*26)]);
+$("#gr").innerHTML=g.map((l,i)=>`<button data-i="${i}">${l}</button>`).join("");
+const NM={LONG:"Long",POS:"Pos",ENT:"Ent",ABS:"Abs",ARRONDI:"Arrondi",ALEA:"Aléa",MAJUS:"Majus",CHR:"Chr",ESTNUM:"Estnum",VALEUR:"Valeur",EFFACER:"Effacer"};
+const found=new Set();let sel=[];
+function wl(){$("#wl").innerHTML=W.map(w=>`<span class="${found.has(w)?"f":""}">${NM[w]}</span>`).join("");$("#gs").textContent="Trouvés : "+found.size+" / "+W.length+(found.size==W.length?" 🎉":"")}
+wl();
+const gb=[...document.querySelectorAll("#gr button")];
+gb.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+ if(sel.includes(i)){sel=sel.filter(x=>x!=i);b.classList.remove("sel");return}
+ sel.push(i);b.classList.add("sel");
+ const s=sel.map(x=>g[x]).join(""),r=[...s].reverse().join("");
+ const m=W.find(w=>(w==s||w==r)&&!found.has(w));
+ if(m){found.add(m);sel.forEach(x=>{gb[x].classList.remove("sel");gb[x].classList.add("f")});sel=[];wl()}});
+$("#grr").onclick=()=>{sel.forEach(x=>gb[x].classList.remove("sel"));sel=[]};
+
+/* Déterminer le résultat */
+const qz=[
+['Long("Algorithme")',["9","10","11","Algorithme"],1,"« Algorithme » compte 10 lettres."],
+['Pos("jour", "Bonjour")',["3","4","0","−1"],0,"Les positions commencent à 0 : B0 o1 n2 j3."],
+['Pos("z", "Tunisie")',["0","−1","7","Faux"],1,"Chaîne absente : Pos renvoie −1."],
+['Sous_chaine("Informatique", 2, 6)',["form","norm","forma","nfor"],0,"Positions 2 à 5 (f exclue) : f, o, r, m."],
+['Majus("tunis")',["Tunis","tunis","TUNIS","Erreur"],2,"Toutes les lettres passent en majuscules."],
+['Ent(7.9) + Arrondi(7.9)',["14","15","16","7.9"],1,"Ent → 7 ; Arrondi → 8 ; total 15."],
+['Abs(−4) * Racine_Carrée(9)',["12","−12","7","6"],0,"4 × 3 = 12."],
+['Estnum("12a")',["Vrai","Faux","12","Erreur"],1,"La lettre « a » rend la chaîne non numérique."],
+['ch ← "Bonjour"\nEffacer(ch, 0, 3)  →  ch =',["jour","Bon","our","Bonjour"],0,"On efface les positions 0, 1 et 2 : il reste « jour »."],
+['Chr(Ord("A") + 2)',["A","B","C","67"],2,"Ord(\"A\") = 65 ; 65 + 2 = 67 ; Chr(67) = « C »."],
+['Valeur("40") + 2',["42","402","Erreur","\"42\""],0,"Valeur donne le nombre 40, puis 40 + 2 = 42."],
+['Long(Convch(2026))',["2","4","2026","Erreur"],1,"Convch(2026) retourne la chaîne « 2026 », qui compte 4 caractères."],
+['Aléa(1, 5) peut renvoyer :',["1 à 4","1 à 5","2 à 5","0 à 5"],0,"L’intervalle est [1, 5[ : 5 est exclu."]
+];
+let qsc=0;const qd={};
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+$("#qz").innerHTML=qz.map((q,i)=>`<div class="card"><b>${i+1}.</b> Que vaut <span class="code" style="white-space:pre-wrap">${esc(q[0])}</span> ?<div class="opts" id="o${i}">${q[1].map((o,j)=>`<button data-j="${j}">${esc(o)}</button>`).join("")}</div><div class="exp" id="e${i}"></div></div>`).join("");
+qz.forEach((q,i)=>document.querySelectorAll("#o"+i+" button").forEach(b=>b.onclick=()=>{
+ if(qd[i])return;qd[i]=1;const j=+b.dataset.j;const bs=document.querySelectorAll("#o"+i+" button");
+ bs[q[2]].classList.add("good");if(j==q[2])qsc++;else b.classList.add("bad");
+ $("#e"+i).textContent=(j==q[2]?"✔ ":"✘ ")+q[3];$("#qs").textContent="Score : "+qsc+" / "+qz.length}));
+</script>
+</body>
+</html>
